@@ -14,6 +14,8 @@ import { NoteBtn } from './common';
 import { clearDone } from '../lib/done';
 import { Row } from './Row';
 import { EdInput } from './EdInput';
+import { PersoRepeat } from './RepeatFields';
+import { WORKS, WORK_ICON, WORK_LABEL } from '../lib/repeat';
 
 function Head({ id, title, count, def }: { id: string; title: string; count?: string | number; def: boolean }): ReactNode {
   const { ui, setUi } = useApp();
@@ -252,7 +254,9 @@ export function EditTab(): ReactNode {
                 <EdInput k={k} f="date" label="Date" type="date" val={c.date} />
                 <EdInput k={k} f="time" label="Début (facultatif)" type="time" val={c.time || ''} />
                 <EdInput k={k} f="tend" label="Fin (facultatif)" type="time" val={c.tend || ''} />
-                <button type="button" className="btn ghost" onClick={() => update((d) => { d.custom = d.custom.filter((x) => x.id !== c.id); clearDone(d, c.id); })}>{t('Supprimer')}</button>
+                <EdInput k={k} f="work" label="Type" type="" val={c.work || ''} opt={{ options: [['', t('Séance perso')] as [string, string]].concat(WORKS.map((w): [string, string] => [w, WORK_ICON[w] + ' ' + t(WORK_LABEL[w])])) }} />
+                <PersoRepeat c={c} />
+                <button type="button" className="btn ghost" onClick={() => { if (c.repeat && !window.confirm(t('Supprimer toute la série, avec toutes ses occurrences ?'))) return; update((d) => { d.custom = d.custom.filter((x) => x.id !== c.id); clearDone(d, c.id); }); }}>{t('Supprimer')}</button>
               </Card>
             );
           }) : <p className="hint">{t("Aucune séance perso. Ajoute-en depuis l'onglet Planning.")}</p>}

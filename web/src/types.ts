@@ -22,7 +22,19 @@ export interface Note {
   d?: string;            // legacy inline data URL (migrated to f)
 }
 
-export interface CustomEvt { id: string; title: string; subject: string; date: string; time: string; tend: string }
+/** What a personal session is for (none = a plain personal session). */
+export type Work = 'revision' | 'cours' | 'exercices';
+/**
+ * Repetition of a personal session, from its own date to `until` (at most a year later): every `every` days / weeks / months.
+ * For weeks, `days` are the weekdays (0 = Monday ... 6 = Sunday); without it the weekday of the first date is used.
+ */
+export interface Repeat { freq: 'day' | 'week' | 'month'; every: number; days?: number[]; until: string }
+export interface CustomEvt {
+  id: string; title: string; subject: string; date: string; time: string; tend: string;
+  work?: Work; repeat?: Repeat;
+  /** days of a repeating session that were removed one by one */
+  skip?: string[];
+}
 
 export interface Sticker { id: string; t: string; c: string; x: number; y: number; s: number; r: number }
 
@@ -103,6 +115,9 @@ export interface Evt {
   devoir?: Devoir;
   /** catch-up tile: id of the late session it stands for, and the day that session was originally on */
   planOf?: string;
+  /** personal session: what it is for, and the repeating session it is one occurrence of (id of the `CustomEvt`) */
+  work?: Work;
+  series?: string;
   part?: 'am' | 'pm';
   from?: string;
 }

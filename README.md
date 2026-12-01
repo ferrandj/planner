@@ -143,6 +143,15 @@ set `user:`). If it cannot be written, the 📁 window says so and the rest of t
   normally come on the same weekday at the same time every week; the planner reads that from the sessions it already
   has), plus a list to add any other subject/type. An added class is a normal tile you can edit or remove afterwards.
 
+- **Revision, course learning and exercises, repeated**: "+ Ajouter une séance" takes a **Type** (a plain personal session,
+  🔁 Révision, 📖 Apprentissage du cours or ✏️ Exercices; the type names the session when you leave the title empty) and a
+  **Répéter** setting: every day, every week, every month, every N days / weeks / months, and for weeks the weekdays you tick
+  (e.g. Monday, Wednesday and Saturday), up to a last day (proposed: the end of the planner, or eight weeks; at most a year).
+  It is one session that stays editable as a whole (✎ changes the type, the time, the repetition for every occurrence
+  at once); each occurrence is a tile of its own that you tick, and × removes that one day only. Deleting from the edit
+  dialog removes the whole series. They give reminders and block their period for the automatic catch-up like any
+  personal session.
+
 ### Install it as an app (Android, desktop Chrome/Edge)
 
 The planner is an installable web app named **Planner** with a calendar icon: it opens in its own window, without the

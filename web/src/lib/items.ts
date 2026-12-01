@@ -65,7 +65,7 @@ export function editKeyOf(e: Evt): string | null {
   if (e.planOf) return null;
   switch (e.kind) {
     case 'live': case 'webconf': return 'e:' + e.id;
-    case 'perso': return 'c:' + e.id;
+    case 'perso': return 'c:' + (e.series || e.id);
     case 'devoir': return e.devoir ? 'd:' + e.devoir.id : null;
     case 'dispo': return 'd:' + e.id.replace(/^av:/, '');
     case 'exam': return 'x:' + e.id;

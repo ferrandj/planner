@@ -8,6 +8,13 @@ export interface ChangeEntry { version: string; date: string; items: ChangeItem[
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.17.0', date: '2026-12-01',
+    items: [
+      { fr: '📖 Tu peux maintenant planifier des 🔁 révisions, des 📖 apprentissages du cours et des ✏️ exercices : choisis le « Type » dans « + Ajouter une séance » (le titre est facultatif, le type le nomme).', en: '📖 You can now schedule 🔁 revision, 📖 course learning and ✏️ exercises: pick the “Type” in “+ Add a session” (the title is optional, the type names it).', es: '📖 Ahora puedes planificar 🔁 repasos, 📖 estudio del curso y ✏️ ejercicios: elige el «Tipo» en «+ Añadir una sesión» (el título es opcional, el tipo le da nombre).' },
+      { fr: '🔁 Nouveau : « Répéter » — tous les jours, toutes les semaines, tous les mois, tous les N jours / semaines / mois, et pour les semaines les jours précis (lundi, mercredi, samedi…), jusqu’à une date (un an au plus). Chaque occurrence se coche à part, × retire un seul jour, et la modifier (✎) change toute la série.', en: '🔁 New: “Repeat” — every day, every week, every month, every N days / weeks / months, and for weeks the exact days (Monday, Wednesday, Saturday…), until a date (a year at most). Each occurrence is ticked on its own, × removes a single day, and editing (✎) changes the whole series.', es: '🔁 Nuevo: «Repetir» — todos los días, todas las semanas, todos los meses, cada N días / semanas / meses, y para las semanas los días exactos (lunes, miércoles, sábado…), hasta una fecha (un año como máximo). Cada repetición se marca por separado, × quita un solo día y editarla (✎) cambia toda la serie.' }
+    ]
+  },
+  {
     version: '1.16.0', date: '2026-11-07',
     items: [
       { fr: '🏅 60 nouveaux trophées : 30 pour tous les lives (du premier au 30e) et 30 pour toutes les webconférences, matières confondues.', en: '🏅 60 new trophies: 30 for all the lives (from the first to the 30th) and 30 for all the web conferences, all subjects together.', es: '🏅 60 trofeos nuevos: 30 para todos los directos (del primero al 30.º) y 30 para todas las webconferencias, de todas las asignaturas.' }

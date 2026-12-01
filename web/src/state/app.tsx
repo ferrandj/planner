@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { noRepeat, type RepeatForm } from '../lib/repeat';
 import type { Base, BootResult, Data, Evt, Lang, SyncStatus, Translate, TranslateF } from '../types';
 import { CUSTOM_VARS, customTokens, subjectColorFor } from '../lib/colors';
 import { type Fmt, iso, makeFmt } from '../lib/dates';
@@ -21,7 +22,7 @@ export type Tab = 'planning' | 'devoirs' | 'success' | 'print' | 'edit';
 /** Everything that is only about what is on screen (never saved). */
 export interface UiState {
   tab: Tab; view: 'list' | 'month'; scope: Scope; filter: string; month: string; sel: string | null; // calendar day selected
-  formOpen: boolean; form: { title: string; subject: string; date: string; time: string; tend: string };
+  formOpen: boolean; form: { title: string; subject: string; date: string; time: string; tend: string; work: string; repeat: RepeatForm };
   sim: string | null; alertOpen: boolean;
   noteFor: { key: string; title: string } | null; noteMsg: string;
   printHelp: boolean; stkPop: boolean; stkTarget: 'print' | 'bg'; stkTab: 'stk' | 'emo'; emoCat: number;
@@ -40,7 +41,7 @@ export interface UiState {
 
 export const initialUi = (today: string): UiState => ({
   tab: 'planning', view: 'list', scope: 'todo', filter: 'all', month: today.slice(0, 7), sel: null,
-  formOpen: false, form: { title: '', subject: '', date: '', time: '', tend: '' }, sim: null, alertOpen: false,
+  formOpen: false, form: { title: '', subject: '', date: '', time: '', tend: '', work: '', repeat: { ...noRepeat } }, sim: null, alertOpen: false,
   noteFor: null, noteMsg: '', printHelp: false, stkPop: false, stkTarget: 'print', stkTab: 'stk', emoCat: 0,
   pmonth: null, pall: false, stkSel: null, deco: false, bsel: null, bgColor: false, bgArm: false,
   news: null, planDay: null, libraryOpen: false, remindOpen: false, quizPassed: false, quizOpen: false, rsArm: false, cpArm: false, themePick: false, edOpen: {}, edPick: null, editing: null, menu: null, prevTab: 'planning', newc: '#d6457f', bnewc: '#d6457f', backups: null, bakMsg: ''
