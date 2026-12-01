@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import type { Evt } from '../types';
+import type { CustomEvt, Evt } from '../types';
 import { pad, parse, wdList } from '../lib/dates';
 import { byDate, eventsOn, inScope, isDone, isLate, subjectOf, visible } from '../lib/model';
 import { addSession } from '../lib/items';
 import { K } from '../lib/labels';
 import { allChoices, suggestFor, type Suggestion } from '../lib/rhythm';
 import { useApp } from '../state/app';
+import { fromForm, isWork, noRepeat, suggestUntil, WORKS, WORK_ICON, WORK_LABEL, type RepeatForm } from '../lib/repeat';
 import { Row } from './Row';
+import { RepeatFields } from './RepeatFields';
 import { Seg } from './common';
 
 export function SubjectChips(): ReactNode {
@@ -209,28 +211,47 @@ function MonthView({ evs }: { evs: Evt[] }): ReactNode {
 }
 
 function AddForm(): ReactNode {
-  const { ui, setUi, model, update, today, t } = useApp();
+  const { ui, setUi, model, evs, update, today, t } = useApp();
   const f = ui.form;
-  const set = (k: keyof typeof f, v: string): void => setUi((u) => ({ form: { ...u.form, [k]: v } }));
+  const set = (k: 'title' | 'subject' | 'date' | 'time' | 'tend' | 'work', v: string): void => setUi((u) => ({ form: { ...u.form, [k]: v } }));
+  const start = f.date || today;
+  const work = isWork(f.work) ? f.work : null;
+  // choosing how often it repeats proposes a last day (the end of the planner, or eight weeks); it stays free to change afterwards
+  const setRepeat = (patch: Partial<RepeatForm>): void => setUi((u) => ({
+    form: { ...u.form, repeat: { ...u.form.repeat, ...patch, ...(patch.freq && !u.form.repeat.until ? { until: suggestUntil(u.form.date || today, evs) } : {}) } }
+  }));
   const submit = (ev: FormEvent): void => {
     ev.preventDefault();
-    const title = f.title.trim();
+    const title = f.title.trim() || (work ? t(WORK_LABEL[work]) : '');
     if (!title) return;
-    update((d) => { d.custom.push({ id: 'c' + Date.now(), title, subject: f.subject || '', date: f.date || today, time: f.time || '', tend: f.tend || '' }); });
-    setUi({ form: { title: '', subject: '', date: '', time: '', tend: '' }, formOpen: false });
+    update((d) => {
+      const c: CustomEvt = { id: 'c' + Date.now(), title, subject: f.subject || '', date: start, time: f.time || '', tend: f.tend || '' };
+      if (work) c.work = work;
+      const r = fromForm(f.repeat, start, evs);
+      if (r) c.repeat = r;
+      d.custom.push(c);
+    });
+    setUi({ form: { title: '', subject: '', date: '', time: '', tend: '', work: '', repeat: { ...noRepeat } }, formOpen: false });
   };
   return (
     <form className="form" id="addform" onSubmit={submit}>
-      <label className="wide" htmlFor="f-title">{t('Titre')}<input id="f-title" name="title" required maxLength={80} placeholder={t('Ex. Relire le chapitre 3')} value={f.title} onChange={(e) => set('title', e.target.value)} /></label>
+      <label htmlFor="f-work">{t('Type')}
+        <select id="f-work" name="work" value={f.work} onChange={(e) => set('work', e.target.value)}>
+          <option value="">{t('Séance perso')}</option>
+          {WORKS.map((w) => <option key={w} value={w}>{WORK_ICON[w] + ' ' + t(WORK_LABEL[w])}</option>)}
+        </select>
+      </label>
+      <label className="wide" htmlFor="f-title">{t('Titre')}<input id="f-title" name="title" required={!work} maxLength={80} placeholder={work ? t(WORK_LABEL[work]) : t('Ex. Relire le chapitre 3')} value={f.title} onChange={(e) => set('title', e.target.value)} /></label>
       <label htmlFor="f-subject">{t('Matière')}
         <select id="f-subject" name="subject" value={f.subject} onChange={(e) => set('subject', e.target.value)}>
           <option value="">{t('Aucune')}</option>
           {model.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </label>
-      <label htmlFor="f-date">{t('Date')}<input id="f-date" name="date" type="date" required value={f.date || today} onChange={(e) => set('date', e.target.value)} /></label>
+      <label htmlFor="f-date">{t('Date')}<input id="f-date" name="date" type="date" required value={start} onChange={(e) => set('date', e.target.value)} /></label>
       <label htmlFor="f-time">{t('Début (facultatif)')}<input id="f-time" name="time" type="time" value={f.time} onChange={(e) => set('time', e.target.value)} /></label>
       <label htmlFor="f-tend">{t('Fin (facultatif)')}<input id="f-tend" name="tend" type="time" value={f.tend} onChange={(e) => set('tend', e.target.value)} /></label>
+      <RepeatFields idp="f-rep" start={start} value={f.repeat} onChange={setRepeat} />
       <button className="btn" type="submit">{t('Ajouter au planning')}</button>
     </form>
   );

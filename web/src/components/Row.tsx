@@ -7,6 +7,7 @@ import { partLabel } from '../lib/labels';
 import { useApp } from '../state/app';
 import { editKeyOf } from '../lib/items';
 import { clearDone, setDone } from '../lib/done';
+import { skipDay, WORK_ICON, WORK_LABEL } from '../lib/repeat';
 import { EditBtn, NoteBtn, Toggles, useTileMenu } from './common';
 
 /** One line of the planner: a session, a custom session, an assignment, an exam or an "available from" date. */
@@ -28,6 +29,8 @@ export function Row({ e }: { e: Evt }): ReactNode {
     else if (dd < 0) tags.push(<span key="st" className="st late">{e.kind === 'perso' ? t('En retard') : t('À rattraper')}</span>);
     else if (dd === 0) tags.push(<span key="st" className="st now">{t("Aujourd'hui")}</span>);
     if (e.planOf) tags.push(<span key="pl" className="st plan">↻ {t('Rattrapage')}</span>);
+    if (e.work) tags.push(<span key="wk" className="chip">{WORK_ICON[e.work] + ' ' + t(WORK_LABEL[e.work])}</span>);
+    if (e.series) tags.push(<span key="rp" className="st plan" title={t('Séance répétée')}>🔁</span>);
     title = evTitle(e, t);
     meta = (e.time ? e.time + (e.part ? ' (' + partLabel(e.part, t) + ')' : '') + ' · ' : '') + rel(dd, t, tf);
     if (e.planOf && e.from) meta += ' · ' + tf('initialement le {d}', { d: fmt.long.format(parse(e.from)) });
@@ -38,8 +41,8 @@ export function Row({ e }: { e: Evt }): ReactNode {
     );
     tail = e.kind === 'perso' ? (
       <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-        <button className="del" aria-label={t('Supprimer')}
-          onClick={() => update((d) => { d.custom = d.custom.filter((c) => c.id !== e.id); clearDone(d, e.id); })}>×</button>
+        <button className="del" aria-label={e.series ? t('Supprimer cette occurrence') : t('Supprimer')}
+          onClick={() => update((d) => { if (e.series) skipDay(d, e.series, e.date); else d.custom = d.custom.filter((c) => c.id !== e.id); clearDone(d, e.id); })}>×</button>
         {box}
       </span>
     ) : box;

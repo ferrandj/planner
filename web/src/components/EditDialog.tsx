@@ -2,15 +2,18 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { clearColor, resetEdit, setEdit } from '../lib/edits';
 import { splitKey, removeItem } from '../lib/items';
 import { clearDone } from '../lib/done';
+import { wdList, parse } from '../lib/dates';
+import { describeRepeat, WORKS, WORK_ICON, WORK_LABEL } from '../lib/repeat';
 import { useApp } from '../state/app';
 import { ColorPicker } from './ColorPicker';
 import { EdInput } from './EdInput';
+import { PersoRepeat } from './RepeatFields';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Edit one tile (subject, assignment, exam, session or personal session) in a dialog. Changes are saved as you type. */
 export function EditDialog(): ReactNode {
-  const { ui, setUi, model, data, base, update, t, fmt } = useApp();
+  const { ui, setUi, model, data, base, update, t, tf, fmt } = useApp();
   const key = ui.editing as string;
   const { kind, id } = splitKey(key);
   const [colorOpen, setColorOpen] = useState(false);
@@ -38,6 +41,7 @@ export function EditDialog(): ReactNode {
 
   const remove = (): void => {
     if (kind === 's' && !window.confirm(t('Supprimer cette matière ? Ses séances disparaissent aussi du planning, tu pourras la restaurer dans le mode édition.'))) return;
+    if (kind === 'c' && perso?.repeat && !window.confirm(t('Supprimer toute la série, avec toutes ses occurrences ?'))) return;
     if (kind === 'c') update((d) => { d.custom = d.custom.filter((c) => c.id !== id); clearDone(d, id); });
     else update((d) => removeItem(d, key));
     close();
@@ -94,6 +98,9 @@ export function EditDialog(): ReactNode {
                 <EdInput k={key} f="date" label="Date" type="date" val={perso.date} />
                 <EdInput k={key} f="time" label="Début (facultatif)" type="time" val={perso.time || ''} />
                 <EdInput k={key} f="tend" label="Fin (facultatif)" type="time" val={perso.tend || ''} />
+                <EdInput k={key} f="work" label="Type" type="" val={perso.work || ''} opt={{ options: [['', t('Séance perso')] as [string, string]].concat(WORKS.map((w): [string, string] => [w, WORK_ICON[w] + ' ' + t(WORK_LABEL[w])])) }} />
+                <PersoRepeat c={perso} />
+                {perso.repeat && <p className="hint wide">{describeRepeat(perso.repeat, perso.date, t, tf, wdList(fmt.wd), (day) => fmt.long.format(parse(day)))}</p>}
               </>
             )}
           </div>

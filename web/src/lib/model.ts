@@ -1,4 +1,5 @@
 import type { Base, Data, Devoir, Evt, Exam, SessionEvt, Subject, Translate } from '../types';
+import { expandCustom } from './repeat';
 import { diff } from './dates';
 
 /** The schedule as the user sees it: reference data with the user's edits layered on top. */
@@ -60,7 +61,7 @@ export function buildEvents(m: Model, data: Data): Evt[] {
   const ev: Evt[] = m.events.filter((e) => !data.hidden[e.id]).map((e) => ({ check: true, ...e }));
   data.custom.forEach((c) => {
     const time = c.tend ? (c.time ? c.time + ' – ' + c.tend : '– ' + c.tend) : (c.time || '');
-    ev.push({ check: true, kind: 'perso', ...c, time });
+    ev.push(...expandCustom(c, time));
   });
   m.devoirs.forEach((d) => {
     ev.push({ id: 'dev:' + d.id, kind: 'devoir', date: d.date, title: d.title, devoir: d });
