@@ -138,6 +138,11 @@ set `user:`). If it cannot be written, the 📁 window says so and the rest of t
   gives reminders and no longer appears in that day's agenda. Nothing is deleted: choosing "— Rien —" for that period again
   gives the class its place back (as long as the catch-up was not done yet; once it is done the replacement stays). A personal
   session or an exam cannot be replaced.
+- **Marks and averages** (Devoirs tab, "Mes notes et ma moyenne"): for each assignment of each subject, type your mark, its
+  scale (out of 20 unless you change it) and its coefficient (1 unless you change it). Each subject gets its average out of 20
+  (every mark counts as many times as its coefficient, marks on another scale are brought back to 20), and the overall average
+  weights each subject by the "Coefficient de la matière" you set (1 by default); subjects without a mark are left out.
+  Decimals can be typed with a comma or a dot, an empty field removes the mark. Marks are stored with the rest of your data.
 - **Calendar**: clicking a day opens a popup with everything planned that day (tick, edit, notes from there too).
   It also offers one-click buttons to add the usual class of each subject for that weekday (a subject's classes
   normally come on the same weekday at the same time every week; the planner reads that from the sessions it already

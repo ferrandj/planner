@@ -5,6 +5,7 @@ import { useApp } from '../state/app';
 import { addDevoir, addSubject } from '../lib/items';
 import { EditBtn, NoteBtn, Toggles, useTileMenu } from './common';
 import { Row } from './Row';
+import { Grades } from './Grades';
 
 export function DevoirsTab(): ReactNode {
   const { model, data, evs, today, t, tf, fmt, update, setUi, base } = useApp();
@@ -33,6 +34,7 @@ export function DevoirsTab(): ReactNode {
           );
         })}
       </div>
+      <Grades />
       <div className="cols2">
         <section className="group"><h2>{t('Examens écrits')}</h2><ul className="list">{evs.filter((e) => e.kind === 'exam').map((e) => <Row key={e.id} e={e} />)}</ul></section>
         <section className="group">

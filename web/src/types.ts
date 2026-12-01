@@ -58,6 +58,9 @@ export interface Prefs {
   remindSound?: boolean; // sound and vibration with the in-app reminder
 }
 
+/** A mark for one assignment in one subject: `n` out of `max` (20 when absent), counting `coef` times (1 when absent) in the average. */
+export interface Grade { n?: number; max?: number; coef?: number }
+
 export type Edits = Record<string, Record<string, string>>;
 
 /** Items the user created themselves (the reference schedule in `Base` stays untouched). */
@@ -85,6 +88,10 @@ export interface Data {
   /** classes the user replaced by a catch-up: they count as late ("À rattraper") and no longer hold their slot. Only removed when the replacement is cancelled before it was done. */
   displaced: Record<string, boolean>;
   rendu: Record<string, boolean>;
+  /** marks, by "assignment id:subject id" (the same key as `rendu`) */
+  grades: Record<string, Grade>;
+  /** weight of each subject in the overall average (1 when absent): subject id -> coefficient */
+  coefs: Record<string, number>;
   custom: CustomEvt[];
   prefs: Prefs;
   favs: string[];

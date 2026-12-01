@@ -8,6 +8,13 @@ export interface ChangeEntry { version: string; date: string; items: ChangeItem[
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.18.0', date: '2026-12-01',
+    items: [
+      { fr: '📝 Nouveau dans l’onglet Devoirs : « Mes notes et ma moyenne ». Pour chaque devoir de chaque matière, tu saisis ta note, son barème (sur 20 par défaut) et son coefficient (1 par défaut).', en: '📝 New in the Assignments tab: “My marks and my average”. For each assignment of each subject you enter your mark, its scale (out of 20 by default) and its coefficient (1 by default).', es: '📝 Nuevo en la pestaña Tareas: «Mis notas y mi media». Para cada tarea de cada asignatura introduces tu nota, su escala (sobre 20 por defecto) y su coeficiente (1 por defecto).' },
+      { fr: '🧮 La moyenne de chaque matière et la moyenne générale se calculent toutes seules (sur 20) : chaque note compte autant de fois que son coefficient, et chaque matière a son propre coefficient pour la moyenne générale.', en: '🧮 The average of each subject and the overall average are worked out for you (out of 20): each mark counts as many times as its coefficient, and each subject has its own coefficient for the overall average.', es: '🧮 La media de cada asignatura y la media general se calculan solas (sobre 20): cada nota cuenta tantas veces como su coeficiente, y cada asignatura tiene su propio coeficiente para la media general.' }
+    ]
+  },
+  {
     version: '1.17.0', date: '2026-12-01',
     items: [
       { fr: '📖 Tu peux maintenant planifier des 🔁 révisions, des 📖 apprentissages du cours et des ✏️ exercices : choisis le « Type » dans « + Ajouter une séance » (le titre est facultatif, le type le nomme).', en: '📖 You can now schedule 🔁 revision, 📖 course learning and ✏️ exercises: pick the “Type” in “+ Add a session” (the title is optional, the type names it).', es: '📖 Ahora puedes planificar 🔁 repasos, 📖 estudio del curso y ✏️ ejercicios: elige el «Tipo» en «+ Añadir una sesión» (el título es opcional, el tipo le da nombre).' },
