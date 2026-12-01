@@ -149,7 +149,7 @@ ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 .legend span{display:inline-flex;gap:6px;align-items:center}
 
 /* devoirs */
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.dgrid,.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .dcard h3{font-size:1.25rem}
 .dcard .when{font-weight:600}
@@ -555,3 +555,16 @@ label.btn{cursor:pointer}
 
 .inl{display:flex;align-items:center;gap:8px}
 .inl input{width:5.5em}
+
+.grades .avg-all{font-size:1.1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.grades .avg-all b,.gcard .avg b{font-family:var(--font-display);font-size:1.6rem}
+.gcard .avg{color:var(--muted)}
+.gcard .avg b{color:var(--fg)}
+.gcoef{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.grow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.grow .gt{min-width:0;flex:1 1 8em;overflow-wrap:anywhere}
+.gfields{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.gin{width:4.2em;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit}
+.gin.bad{border-color:var(--danger)}
+.gx{margin-left:6px;font-size:.85rem}
