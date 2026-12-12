@@ -62,7 +62,7 @@ function ExamRow({ x, nf }: { x: Exam; nf: Intl.NumberFormat }): ReactNode {
   return (
     <li className="grow exam">
       <span className="gt">{name}<small> · {fmt.long.format(parse(x.date))}</small>
-        {m.bonus && m.value !== null && <span className="bonus"> {tf('+{n} point de bonus (moyenne des devoirs au-dessus de 10) : {v} / 20', { n: BONUS, v: nf.format(m.value) })}</span>}
+        {m.bonus && m.value !== null && <span className="bonus"> {tf('+{n} point de bonus (moyenne des devoirs d’au moins 10) : {v} / 20', { n: BONUS, v: nf.format(m.value) })}</span>}
       </span>
       <MarkFields k={examKey(x.id)} who={name + (sb ? ' · ' + sb.name : '')} />
     </li>
@@ -80,7 +80,7 @@ export function Grades(): ReactNode {
     <section className="group grades" aria-labelledby="gr-t">
       <h2 id="gr-t">{t('Mes notes et ma moyenne')}</h2>
       <p className="hint">{t('Note sur 20 par défaut (tu peux changer le barème), coefficient 1 par défaut. La moyenne d’une matière pondère ses notes par leur coefficient ; la moyenne générale pondère chaque matière par son coefficient.')}</p>
-      <p className="hint">{tf('Une moyenne au-dessus de {n} passe au vert. Pour l’examen DGC (pas le DCG) d’une matière, +{b} point de bonus si la moyenne de ses devoirs est au-dessus de {n} ; la note ne dépasse jamais 20.', { n: 10, b: BONUS })}</p>
+      <p className="hint">{tf('Une moyenne de {n} ou plus passe au vert. Pour l’examen DGC (pas le DCG) d’une matière, +{b} point de bonus si la moyenne de ses devoirs est de {n} ou plus ; la note ne dépasse jamais 20.', { n: 10, b: BONUS })}</p>
       <div className="avgs">
         <Avg a={overall} nf={nf} label={t('Moyenne générale des devoirs')} empty={t('Aucune note pour l’instant : saisis tes notes ci-dessous.')} />
         {EXAM_TYPES.map((ty) => <Avg key={ty} a={examTypeAverage(model, data, ty)} nf={nf} label={tf('Moyenne {ty}', { ty })} empty={t('pas de note')} />)}

@@ -116,8 +116,9 @@ describe('exam marks, the DGC bonus and the DCG / DGC averages', () => {
   });
   const ex = (m: ReturnType<typeof make>['m'], id: string) => m.exams.find((e) => e.id === id) as never;
 
-  it('passes above 10, not at 10 or below, and not without a mark', () => {
-    expect(isPass(10.01)).toBe(true); expect(isPass(10)).toBe(false); expect(isPass(3)).toBe(false); expect(isPass(null)).toBe(false);
+  it('passes from 10 up (10 included), not below, and not without a mark', () => {
+    expect(isPass(10.01)).toBe(true); expect(isPass(10)).toBe(true); expect(isPass(9.99)).toBe(false); expect(isPass(3)).toBe(false); expect(isPass(null)).toBe(false);
+    expect(isPass(9.999999999999998)).toBe(true);                         // floating-point noise around an exact 10
   });
   it('a DGC exam gets +1 when the subject assignments average is above 10; a DCG exam never does', () => {
     const { d, m } = withExams((x) => {
@@ -127,9 +128,20 @@ describe('exam marks, the DGC bonus and the DCG / DGC averages', () => {
     expect(examMark(m, d, ex(m, 'g1'))).toMatchObject({ raw: 14, value: 14 + BONUS, bonus: true });
     expect(examMark(m, d, ex(m, 'c1'))).toMatchObject({ raw: 14, value: 14, bonus: false });
   });
-  it('no bonus at exactly 10, below 10, without any assignment mark, or without a subject', () => {
+  it('the bonus is given at exactly 10, even when the 10 comes from marks on other scales and coefficients', () => {
     const at10 = withExams((x) => { x.grades[gradeKey('d1', 'm1')] = { n: 10 }; x.grades[examKey('g1')] = { n: 8 }; });
-    expect(examMark(at10.m, at10.d, ex(at10.m, 'g1'))).toMatchObject({ value: 8, bonus: false });
+    expect(examMark(at10.m, at10.d, ex(at10.m, 'g1'))).toMatchObject({ value: 9, bonus: true });
+    const mixed = withExams((x) => {
+      x.grades[gradeKey('d1', 'm1')] = { n: 3, max: 6 };                      // 10 / 20
+      x.grades[gradeKey('d2', 'm1')] = { n: 5, max: 10, coef: 3 };            // 10 / 20
+      x.grades[examKey('g1')] = { n: 8 };
+    });
+    expect(subjectAverage(mixed.m, mixed.d, 'm1').value).toBe(10);
+    expect(examMark(mixed.m, mixed.d, ex(mixed.m, 'g1'))).toMatchObject({ value: 9, bonus: true });
+  });
+  it('no bonus below 10, without any assignment mark, or without a subject', () => {
+    const below = withExams((x) => { x.grades[gradeKey('d1', 'm1')] = { n: 9.9 }; x.grades[examKey('g1')] = { n: 8 }; });
+    expect(examMark(below.m, below.d, ex(below.m, 'g1'))).toMatchObject({ value: 8, bonus: false });
     const none = withExams((x) => { x.grades[examKey('g1')] = { n: 8 }; });
     expect(examMark(none.m, none.d, ex(none.m, 'g1'))).toMatchObject({ value: 8, bonus: false });
     const free = withExams((x) => { x.extra.x.push({ id: 'g3', title: 'Examen', date: '2027-06-12', type: 'DGC' }); x.grades[gradeKey('d1', 'm1')] = { n: 18 }; x.grades[examKey('g3')] = { n: 8 }; });

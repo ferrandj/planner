@@ -86,10 +86,11 @@ export function cleanCoefs(raw: unknown): Data['coefs'] {
   return out;
 }
 
-/** An average above this passes (and is shown in green); the same line decides the bonus below. */
+/** An average of this or more passes (and is shown in green); the same line decides the bonus below. */
 export const PASS = 10;
-export const isPass = (v: number | null): boolean => v !== null && v > PASS;
-/** Points added to a DGC exam mark when the subject's assignments average passes (never to a DCG exam). */
+/** 10 passes. The tiny margin only absorbs floating-point noise (an exact 10 must never come out as 9.999999999999998). */
+export const isPass = (v: number | null): boolean => v !== null && v >= PASS - 1e-9;
+/** Points added to a DGC exam mark when the subject's assignments average is 10 or more (never to a DCG exam). */
 export const BONUS = 1;
 
 export const examKey = (examId: string): string => 'exam:' + examId;

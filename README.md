@@ -148,8 +148,8 @@ set `user:`). If it cannot be written, the 📁 window says so and the rest of t
   and opens it to set the date (the same fields exist under "+ Ajouter un examen" and in the edit mode). They are normal exams
   of the planner (list, calendar, today's agenda, print) labelled "Examen DCG" / "Examen DGC" and follow the subject filter.
 - **Exam marks and the three averages**: each exam can be marked like an assignment (mark, scale, coefficient). The page shows
-  the average of the assignments (per subject, and overall), the **DCG average** and the **DGC average**; any average above 10
-  turns green. **DGC bonus**: when the assignments average of a subject is above 10, the DGC exam of that subject (never the
+  the average of the assignments (per subject, and overall), the **DCG average** and the **DGC average**; any average of 10 or more
+  turns green. **DGC bonus**: when the assignments average of a subject is 10 or more, the DGC exam of that subject (never the
   DCG) gets +1 point, without going over 20; the DGC average uses the marks with their bonus. Exams without a subject are
   listed apart and count in the average of their type (without bonus).
 - **Calendar**: clicking a day opens a popup with everything planned that day (tick, edit, notes from there too).
