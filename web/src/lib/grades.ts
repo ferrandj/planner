@@ -1,5 +1,6 @@
-import type { Data, Grade } from '../types';
+import type { Data, Exam, ExamType, Grade } from '../types';
 import type { Model } from './model';
+import { isExamType } from './labels';
 
 /** Marks are out of this by default (the French scale). Every average is given out of it too. */
 export const SCALE = 20;
@@ -83,4 +84,41 @@ export function cleanCoefs(raw: unknown): Data['coefs'] {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (num(v) && v > 0 && v <= MAX_COEF) out[k] = v;
   return out;
+}
+
+/** An average above this passes (and is shown in green); the same line decides the bonus below. */
+export const PASS = 10;
+export const isPass = (v: number | null): boolean => v !== null && v > PASS;
+/** Points added to a DGC exam mark when the subject's assignments average passes (never to a DCG exam). */
+export const BONUS = 1;
+
+export const examKey = (examId: string): string => 'exam:' + examId;
+
+export interface ExamMark {
+  /** the mark out of 20 as typed, and with the bonus; null when no mark was typed */
+  raw: number | null; value: number | null;
+  /** the bonus applies: a DGC exam of a subject whose assignments average passes */
+  bonus: boolean;
+  coef: number;
+}
+
+/** The mark of one exam brought back to 20, with the DGC bonus when it is due (the result never goes over 20). */
+export function examMark(model: Model, data: Data, exam: Exam): ExamMark {
+  const g = data.grades[examKey(exam.id)];
+  if (!g || !num(g.n)) return { raw: null, value: null, bonus: false, coef: g ? coefOf(g) : 1 };
+  const raw = outOf20(g as Grade & { n: number });
+  const bonus = exam.type === 'DGC' && !!exam.subject && isPass(subjectAverage(model, data, exam.subject).value);
+  return { raw, value: bonus ? Math.min(SCALE, raw + BONUS) : raw, bonus, coef: coefOf(g) };
+}
+
+/** Average of all the exams of one type (DCG or DGC), out of 20, weighted by each mark's coefficient; the DGC marks count with their bonus. */
+export function examTypeAverage(model: Model, data: Data, type: ExamType): Average {
+  let sum = 0, weight = 0, count = 0;
+  for (const x of model.exams) {
+    if (!isExamType(x.type) || x.type !== type) continue;
+    const m = examMark(model, data, x);
+    if (m.value === null) continue;
+    sum += m.value * m.coef; weight += m.coef; count++;
+  }
+  return { value: weight > 0 ? sum / weight : null, count };
 }

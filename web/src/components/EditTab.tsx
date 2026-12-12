@@ -4,7 +4,7 @@ import { HEX6 } from '../lib/colors';
 import { parse } from '../lib/dates';
 import { clearColor, resetAllEdits, resetEdit, setEdit } from '../lib/edits';
 import { fmtSize } from '../lib/files';
-import { K } from '../lib/labels';
+import { EXAM_TYPES, K } from '../lib/labels';
 import { addDevoir, addExam, addSession, addSubject, removeItem, restoreItem } from '../lib/items';
 import { appTitle, removedItems } from '../lib/model';
 import { mergeImport } from '../lib/normalize';
@@ -207,6 +207,8 @@ export function EditTab(): ReactNode {
             return (
               <Card key={x.id} k={k} title={x.title + ' · ' + dateOf(x.date)} removable>
                 <EdInput k={k} f="title" label="Titre" type="text" val={x.title} opt={{ wide: true, max: 60 }} />
+                <EdInput k={k} f="subject" label="Matière" type="" val={x.subject || ''} opt={{ options: [['', t('Aucune')] as [string, string]].concat(model.subjects.map((s): [string, string] => [s.id, s.name])) }} />
+                <EdInput k={k} f="type" label="Type d’examen" type="" val={x.type || ''} opt={{ options: [['', t('Non précisé')] as [string, string]].concat(EXAM_TYPES.map((y): [string, string] => [y, y])) }} />
                 <EdInput k={k} f="date" label="Début" type="date" val={x.date} />
                 <EdInput k={k} f="end" label="Fin" type="date" val={x.end || ''} opt={{ clear: true }} />
               </Card>

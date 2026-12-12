@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { parse } from '../lib/dates';
 import { span, timeRange } from '../lib/clock';
-import { evTitle } from '../lib/labels';
+import { evTitle, examName } from '../lib/labels';
 import { eventsOn, isDone, subjectOf } from '../lib/model';
 import { useApp } from '../state/app';
 import { setDone } from '../lib/done';
@@ -41,7 +41,7 @@ export function TodayBar(): ReactNode {
           {items.map((e) => {
             const sb = subjectOf(model, e.subject), done = !!e.check && isDone(e, data);
             const st = isReal ? standing(e, clock, done) : { key: done ? 'done' as const : 'none' as const };
-            const label = e.kind === 'exam' ? t('Examen') + ' · ' + t(e.title || '') : e.kind === 'devoir' ? t('À RENDRE') + ' · ' + t(e.title || '') : evTitle(e, t);
+            const label = e.kind === 'exam' ? examName(e, t) + (sb ? ' · ' + sb.ab : '') + ' · ' + t(e.title || '') : e.kind === 'devoir' ? t('À RENDRE') + ' · ' + t(e.title || '') : evTitle(e, t);
             const range = e.kind === 'exam' || e.kind === 'devoir' ? '' : e.time || '';
             return (
               <li key={e.id} className={'today-i st-' + st.key + (e.id === nextId ? ' next' : '')} style={sb ? ({ ['--c' as string]: `var(--s${sb.c})` } as CSSProperties) : undefined}>

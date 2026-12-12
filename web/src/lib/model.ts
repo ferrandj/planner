@@ -1,5 +1,6 @@
 import type { Base, Data, Devoir, Evt, Exam, SessionEvt, Subject, Translate } from '../types';
 import { expandCustom } from './repeat';
+import { isExamType } from './labels';
 import { diff } from './dates';
 
 /** The schedule as the user sees it: reference data with the user's edits layered on top. */
@@ -67,7 +68,7 @@ export function buildEvents(m: Model, data: Data): Evt[] {
     ev.push({ id: 'dev:' + d.id, kind: 'devoir', date: d.date, title: d.title, devoir: d });
     if (d.avail) ev.push({ id: 'av:' + d.id, kind: 'dispo', date: d.avail, title: d.title });
   });
-  m.exams.forEach((x) => ev.push({ id: x.id, kind: 'exam', date: x.date, end: x.end, title: x.title }));
+  m.exams.forEach((x) => ev.push({ id: x.id, kind: 'exam', date: x.date, end: x.end, title: x.title, ...(x.subject ? { subject: x.subject } : {}), ...(isExamType(x.type) ? { etype: x.type } : {}) }));
   return ev.sort(byDate);
 }
 

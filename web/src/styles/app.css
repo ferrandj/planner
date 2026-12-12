@@ -568,3 +568,17 @@ label.btn{cursor:pointer}
 .gin{width:4.2em;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit}
 .gin.bad{border-color:var(--danger)}
 .gx{margin-left:6px;font-size:.85rem}
+
+.exsum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;font-size:.9rem;font-weight:400;color:var(--muted)}
+.exs b{color:var(--fg)}
+.exs .lnk{font-size:inherit}
+
+.avgs{display:flex;flex-wrap:wrap;gap:10px}
+.avgbox{flex:1 1 12em;font-size:1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.avgbox b{font-family:var(--font-display);font-size:1.6rem}
+.avgbox .none{color:var(--muted);font-size:.9rem}
+.avgbox.pass,.gcard .avg.pass b,.avgbox.pass b{color:var(--ok)}
+.avgbox.pass{border-color:var(--ok)}
+.gcard .avg.pass{color:var(--ok)}
+.grow.exam{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.grow .bonus{display:block;color:var(--ok);font-size:.85rem}

@@ -8,6 +8,14 @@ export interface ChangeEntry { version: string; date: string; items: ChangeItem[
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.19.0', date: '2026-12-12',
+    items: [
+      { fr: '🎓 Chaque matière a maintenant ses dates d’examen DCG et DGC : dans l’onglet Devoirs, sous « Mes matières », « + ajouter la date » crée l’examen avec la bonne matière et le bon type (tu peux aussi les choisir dans « + Ajouter un examen »).', en: '🎓 Each subject now has its DCG and DGC exam dates: in the Assignments tab, under “My subjects”, “+ add the date” creates the exam with the right subject and type (you can also pick them in “+ Add an exam”).', es: '🎓 Cada asignatura tiene ahora sus fechas de examen DCG y DGC: en la pestaña Tareas, bajo «Mis asignaturas», «+ añadir la fecha» crea el examen con la asignatura y el tipo correctos (también puedes elegirlos en «+ Añadir un examen»).' },
+      { fr: '📝 Tu peux noter chaque examen (sur 20 par défaut, avec coefficient). Tu as une moyenne des devoirs par matière, une moyenne DCG et une moyenne DGC ; une moyenne au-dessus de 10 passe au vert.', en: '📝 You can mark each exam (out of 20 by default, with a coefficient). You get an assignments average per subject, a DCG average and a DGC average; an average above 10 turns green.', es: '📝 Puedes poner nota a cada examen (sobre 20 por defecto, con coeficiente). Tienes una media de tareas por asignatura, una media DCG y una media DGC; una media por encima de 10 se pone en verde.' },
+      { fr: '🎁 Bonus DGC : si la moyenne des devoirs d’une matière est au-dessus de 10, son examen DGC (pas le DCG) gagne 1 point de bonus, sans dépasser 20.', en: '🎁 DGC bonus: if a subject’s assignments average is above 10, its DGC exam (not the DCG) gets 1 bonus point, never going over 20.', es: '🎁 Bonificación DGC: si la media de tareas de una asignatura supera 10, su examen DGC (no el DCG) recibe 1 punto de bonificación, sin pasar de 20.' }
+    ]
+  },
+  {
     version: '1.18.0', date: '2026-12-01',
     items: [
       { fr: '📝 Nouveau dans l’onglet Devoirs : « Mes notes et ma moyenne ». Pour chaque devoir de chaque matière, tu saisis ta note, son barème (sur 20 par défaut) et son coefficient (1 par défaut).', en: '📝 New in the Assignments tab: “My marks and my average”. For each assignment of each subject you enter your mark, its scale (out of 20 by default) and its coefficient (1 by default).', es: '📝 Nuevo en la pestaña Tareas: «Mis notas y mi media». Para cada tarea de cada asignatura introduces tu nota, su escala (sobre 20 por defecto) y su coeficiente (1 por defecto).' },

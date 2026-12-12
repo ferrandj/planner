@@ -24,7 +24,7 @@ function Pline({ e }: { e: Evt }): ReactNode {
     const d = e.devoir;
     return <div className="pl dv"><b>{t('À RENDRE')}</b> {t(e.title || '')}<div className="sb">{model.subjects.map((s) => <span key={s.id}><i className="pb">{data.rendu[d.id + ':' + s.id] ? '✓' : ''}</i>{s.ab}</span>)}</div></div>;
   }
-  if (e.kind === 'exam') return <div className="pl ex"><b>{t('EXAMEN')}</b> {t(e.title || '')}</div>;
+  if (e.kind === 'exam') return <div className="pl ex"><b>{t('EXAMEN') + (e.etype ? ' ' + e.etype : '')}</b> {(sb ? sb.ab + ' · ' : '') + t(e.title || '')}</div>;
   if (e.kind === 'dispo') return <div className="pl av">{t('Sujet dispo : ') + t(e.title || '')}</div>;
   return <div className="pl"><i className="pb">{isDone(e, data) ? '✓' : ''}</i><b>{sb ? sb.ab : ''}</b> {e.planOf ? '↻ ' : ''}{evTitle(e, t)}{e.time ? ' ' + e.time : ''}</div>;
 }
@@ -87,7 +87,7 @@ export function Sheet({ month, edit }: { month: string; edit: boolean }): ReactN
           <div className="pdue"><b>{t('Échéances du mois')}</b>
             <ul>{due.map((e) => (
               <li key={e.id} className={e.kind === 'devoir' ? 'dvli' : undefined}>
-                {(e.kind === 'devoir' ? t('À rendre : ') : e.kind === 'exam' ? t('Examen : ') : t('Sujet disponible : ')) + t(e.title || '') + ' — ' + (e.kind === 'exam' ? range(e, fmt) : fmt.long.format(parse(e.date)))}
+                {(e.kind === 'devoir' ? t('À rendre : ') : e.kind === 'exam' ? t('Examen : ') + (e.etype ? e.etype + ' · ' : '') + (subjectOf(model, e.subject) ? (subjectOf(model, e.subject) as { ab: string }).ab + ' · ' : '') : t('Sujet disponible : ')) + t(e.title || '') + ' — ' + (e.kind === 'exam' ? range(e, fmt) : fmt.long.format(parse(e.date)))}
               </li>
             ))}</ul>
           </div>

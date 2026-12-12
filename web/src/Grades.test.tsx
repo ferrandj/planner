@@ -22,16 +22,16 @@ describe('marks and averages', () => {
     await u.type(screen.getByLabelText('Coefficient : Assignment 1 · Maths'), '2');
     await u.type(screen.getByLabelText('Note : Assignment 2 · Maths'), '11');
     expect(region()).toHaveTextContent('Moyenne 13,33 / 20 · 2 note(s)');
-    expect(region()).toHaveTextContent('Moyenne générale 13,33 / 20');
+    expect(region()).toHaveTextContent('Moyenne générale des devoirs 13,33 / 20');
 
     // Physics: 7 out of 10 = 14 / 20; both subjects weigh the same at first
     await u.type(screen.getByLabelText('Note : Assignment 1 · Physics'), '7');
     await u.type(screen.getByLabelText('Barème : Assignment 1 · Physics'), '10');
-    expect(region()).toHaveTextContent('Moyenne générale 13,67 / 20');          // (13.33 + 14) / 2
+    expect(region()).toHaveTextContent('Moyenne générale des devoirs 13,67 / 20');          // (13.33 + 14) / 2
 
     // Maths counts twice in the overall average: (13.33 x 2 + 14) / 3 = 13.56
     await u.type(screen.getByLabelText('Coefficient de la matière : Maths'), '2');
-    expect(region()).toHaveTextContent('Moyenne générale 13,56 / 20');
+    expect(region()).toHaveTextContent('Moyenne générale des devoirs 13,56 / 20');
 
     await saved(sync);
     expect(srv.data.grades).toEqual({
@@ -57,7 +57,7 @@ describe('marks and averages', () => {
     expect(region()).toHaveTextContent('Aucune note pour l’instant');
     await u.clear(note);
     await u.type(note, '0');
-    expect(region()).toHaveTextContent('Moyenne générale 0 / 20');
+    expect(region()).toHaveTextContent('Moyenne générale des devoirs 0 / 20');
     const coef = screen.getByLabelText('Coefficient : Assignment 1 · Maths');
     await u.type(coef, '0');                                                     // a coefficient of 0 makes no sense
     expect(coef).toHaveAttribute('aria-invalid', 'true');
@@ -72,6 +72,60 @@ describe('marks and averages', () => {
     expect(screen.getByLabelText('Note : Assignment 1 · Maths')).toHaveValue('16');
     expect(screen.getByLabelText('Coefficient : Assignment 1 · Maths')).toHaveValue('2');
     expect(screen.getByLabelText('Coefficient de la matière : Maths')).toHaveValue('3');
-    expect(within(region()).getByText('Moyenne générale').parentElement).toHaveTextContent('16');
+    expect(within(region()).getByText('Moyenne générale des devoirs').parentElement).toHaveTextContent('16');
+  });
+
+  it('exam marks: a DGC exam gets +1 when the subject assignments average passes (not a DCG exam), and averages above 10 turn green', async () => {
+    const srv = new FakeServer();
+    const { sync } = await mountApp({ server: srv, seed: (d) => {
+      d.extra.x.push({ id: 'c1', title: 'Examen', date: '2027-06-01', subject: 'm1', type: 'DCG' });
+      d.extra.x.push({ id: 'g1', title: 'Examen', date: '2027-06-10', subject: 'm1', type: 'DGC' });
+    } });
+    const u = user();
+    await u.click(screen.getByRole('tab', { name: 'Devoirs' }));
+    const avgBox = (label: string): HTMLElement => screen.getByText(label).closest('.avgbox') as HTMLElement;
+    const mathsAvg = (): HTMLElement => (screen.getByRole('heading', { name: 'Maths' }).closest('article') as HTMLElement).querySelector('.avg') as HTMLElement;
+
+    await u.type(screen.getByLabelText('Note : Examen DCG · Maths'), '14');
+    await u.type(screen.getByLabelText('Note : Examen DGC · Maths'), '14');
+    // no assignment mark yet: no bonus, both exam averages are 14 and green
+    expect(region()).toHaveTextContent('Moyenne DCG 14 / 20');
+    expect(region()).toHaveTextContent('Moyenne DGC 14 / 20');
+    expect(region()).not.toHaveTextContent('(moyenne des devoirs au-dessus de 10) :');
+    expect(avgBox('Moyenne DCG')).toHaveClass('pass');
+
+    // Maths assignments average 12 (> 10): the DGC exam gets +1, the DCG one does not
+    await u.type(screen.getByLabelText('Note : Assignment 1 · Maths'), '12');
+    expect(mathsAvg()).toHaveClass('pass');
+    expect(region()).toHaveTextContent('Moyenne DGC 15 / 20');
+    expect(region()).toHaveTextContent('Moyenne DCG 14 / 20');
+    expect(region()).toHaveTextContent('+1 point de bonus (moyenne des devoirs au-dessus de 10) : 15 / 20');
+
+    // exactly 10 is not above 10: no bonus, no green for the subject
+    const dev = screen.getByLabelText('Note : Assignment 1 · Maths');
+    await u.clear(dev); await u.type(dev, '10');
+    expect(mathsAvg()).not.toHaveClass('pass');
+    expect(region()).toHaveTextContent('Moyenne DGC 14 / 20');
+    expect(region()).not.toHaveTextContent('(moyenne des devoirs au-dessus de 10) :');
+
+    // an average of 10 or less is not green
+    await u.clear(screen.getByLabelText('Note : Examen DCG · Maths')); await u.type(screen.getByLabelText('Note : Examen DCG · Maths'), '9');
+    expect(avgBox('Moyenne DCG')).not.toHaveClass('pass');
+
+    await saved(sync);
+    expect(srv.data.grades['exam:c1']).toEqual({ n: 9 });
+    expect(srv.data.grades['exam:g1']).toEqual({ n: 14 });
+    expect(srv.data.grades['d1:m1']).toEqual({ n: 10 });
+  });
+
+  it('an exam without a subject is listed apart and can be marked', async () => {
+    const srv = new FakeServer();
+    const { sync } = await mountApp({ server: srv, seed: (d) => { d.extra.x.push({ id: 'u1', title: 'Examen blanc', date: '2027-03-01' }); } });
+    const u = user();
+    await u.click(screen.getByRole('tab', { name: 'Devoirs' }));
+    expect(region()).toHaveTextContent('Examens sans matière');
+    await u.type(screen.getByLabelText('Note : Examen · Examen blanc'), '13');
+    await saved(sync);
+    expect(srv.data.grades['exam:u1']).toEqual({ n: 13 });
   });
 });
