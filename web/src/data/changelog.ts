@@ -8,6 +8,12 @@ export interface ChangeEntry { version: string; date: string; items: ChangeItem[
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    version: '1.19.1', date: '2026-12-12',
+    items: [
+      { fr: '✅ Une moyenne de 10 passe maintenant au vert, et 10 suffit pour le bonus DGC : à partir de 10 (et plus seulement au-dessus de 10).', en: '✅ An average of 10 now turns green, and 10 is enough for the DGC bonus: from 10 up (not only above 10).', es: '✅ Una media de 10 se pone ahora en verde, y 10 basta para la bonificación DGC: desde 10 (y no solo por encima de 10).' }
+    ]
+  },
+  {
     version: '1.19.0', date: '2026-12-12',
     items: [
       { fr: '🎓 Chaque matière a maintenant ses dates d’examen DCG et DGC : dans l’onglet Devoirs, sous « Mes matières », « + ajouter la date » crée l’examen avec la bonne matière et le bon type (tu peux aussi les choisir dans « + Ajouter un examen »).', en: '🎓 Each subject now has its DCG and DGC exam dates: in the Assignments tab, under “My subjects”, “+ add the date” creates the exam with the right subject and type (you can also pick them in “+ Add an exam”).', es: '🎓 Cada asignatura tiene ahora sus fechas de examen DCG y DGC: en la pestaña Tareas, bajo «Mis asignaturas», «+ añadir la fecha» crea el examen con la asignatura y el tipo correctos (también puedes elegirlos en «+ Añadir un examen»).' },

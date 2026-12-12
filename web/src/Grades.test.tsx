@@ -75,7 +75,7 @@ describe('marks and averages', () => {
     expect(within(region()).getByText('Moyenne générale des devoirs').parentElement).toHaveTextContent('16');
   });
 
-  it('exam marks: a DGC exam gets +1 when the subject assignments average passes (not a DCG exam), and averages above 10 turn green', async () => {
+  it('exam marks: a DGC exam gets +1 when the subject assignments average passes (not a DCG exam), and averages of 10 or more turn green', async () => {
     const srv = new FakeServer();
     const { sync } = await mountApp({ server: srv, seed: (d) => {
       d.extra.x.push({ id: 'c1', title: 'Examen', date: '2027-06-01', subject: 'm1', type: 'DCG' });
@@ -91,7 +91,7 @@ describe('marks and averages', () => {
     // no assignment mark yet: no bonus, both exam averages are 14 and green
     expect(region()).toHaveTextContent('Moyenne DCG 14 / 20');
     expect(region()).toHaveTextContent('Moyenne DGC 14 / 20');
-    expect(region()).not.toHaveTextContent('(moyenne des devoirs au-dessus de 10) :');
+    expect(region()).not.toHaveTextContent('(moyenne des devoirs d’au moins 10) :');
     expect(avgBox('Moyenne DCG')).toHaveClass('pass');
 
     // Maths assignments average 12 (> 10): the DGC exam gets +1, the DCG one does not
@@ -99,23 +99,29 @@ describe('marks and averages', () => {
     expect(mathsAvg()).toHaveClass('pass');
     expect(region()).toHaveTextContent('Moyenne DGC 15 / 20');
     expect(region()).toHaveTextContent('Moyenne DCG 14 / 20');
-    expect(region()).toHaveTextContent('+1 point de bonus (moyenne des devoirs au-dessus de 10) : 15 / 20');
+    expect(region()).toHaveTextContent('+1 point de bonus (moyenne des devoirs d’au moins 10) : 15 / 20');
 
-    // exactly 10 is not above 10: no bonus, no green for the subject
+    // exactly 10 counts: still green, and the bonus is still given
     const dev = screen.getByLabelText('Note : Assignment 1 · Maths');
     await u.clear(dev); await u.type(dev, '10');
+    expect(mathsAvg()).toHaveClass('pass');
+    expect(region()).toHaveTextContent('Moyenne DGC 15 / 20');
+    expect(region()).toHaveTextContent('+1 point de bonus (moyenne des devoirs d’au moins 10) : 15 / 20');
+
+    // just below 10: no green for the subject and no bonus
+    await u.clear(dev); await u.type(dev, '9,5');
     expect(mathsAvg()).not.toHaveClass('pass');
     expect(region()).toHaveTextContent('Moyenne DGC 14 / 20');
-    expect(region()).not.toHaveTextContent('(moyenne des devoirs au-dessus de 10) :');
+    expect(region()).not.toHaveTextContent('(moyenne des devoirs d’au moins 10) :');
 
-    // an average of 10 or less is not green
+    // an average below 10 is not green
     await u.clear(screen.getByLabelText('Note : Examen DCG · Maths')); await u.type(screen.getByLabelText('Note : Examen DCG · Maths'), '9');
     expect(avgBox('Moyenne DCG')).not.toHaveClass('pass');
 
     await saved(sync);
     expect(srv.data.grades['exam:c1']).toEqual({ n: 9 });
     expect(srv.data.grades['exam:g1']).toEqual({ n: 14 });
-    expect(srv.data.grades['d1:m1']).toEqual({ n: 10 });
+    expect(srv.data.grades['d1:m1']).toEqual({ n: 9.5 });
   });
 
   it('an exam without a subject is listed apart and can be marked', async () => {
