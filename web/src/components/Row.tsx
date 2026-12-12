@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Evt } from '../types';
 import { diff, parse, range, rel } from '../lib/dates';
-import { evTitle } from '../lib/labels';
+import { evTitle, examName } from '../lib/labels';
 import { isDone, renduCount, subjectOf } from '../lib/model';
 import { partLabel } from '../lib/labels';
 import { useApp } from '../state/app';
@@ -56,7 +56,7 @@ export function Row({ e }: { e: Evt }): ReactNode {
     meta = tf('Date limite {r} · {a}/{b} matières rendues', { r: rel(dd, t, tf), a: renduCount(model, data, e.devoir), b: model.subjects.length });
     extra = <Toggles d={e.devoir} />;
   } else if (e.kind === 'exam') {
-    tags.push(<span key="x" className="chip" style={{ ['--c' as string]: 'var(--fg)' }}>{t('Examen')}</span>);
+    tags.push(<span key="x" className="chip" style={{ ['--c' as string]: 'var(--fg)' }}>{examName(e, t)}</span>);
     title = t(e.title || ''); meta = range(e, fmt) + ' · ' + rel(dd, t, tf);
   } else {
     tags.push(<span key="d" className="chip">{t('Sujet disponible')}</span>);

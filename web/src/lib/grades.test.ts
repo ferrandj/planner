@@ -1,6 +1,6 @@
 import { base, emptyData } from './fixtures';
 import { resolveModel } from './model';
-import { cleanCoefs, cleanGrades, coefOf, gradeKey, maxOf, outOf20, overallAverage, parseNum, setGrade, setSubjectCoef, subjectAverage } from './grades';
+import { BONUS, cleanCoefs, cleanGrades, coefOf, examKey, examMark, examTypeAverage, gradeKey, isPass, maxOf, outOf20, overallAverage, parseNum, setGrade, setSubjectCoef, subjectAverage } from './grades';
 import { normalizeData } from './normalize';
 
 // fixtures: subjects m1 (Maths) and m2 (Physics), assignments d1 and d2
@@ -103,5 +103,64 @@ describe('saved data', () => {
   it('goes through normalizeData', () => {
     const d = normalizeData({ grades: { 'd1:m1': { n: 11, coef: 0 } }, coefs: { m1: 2, m2: 'x' } });
     expect(d.grades).toEqual({ 'd1:m1': { n: 11 } }); expect(d.coefs).toEqual({ m1: 2 });
+  });
+});
+
+describe('exam marks, the DGC bonus and the DCG / DGC averages', () => {
+  const withExams = (mut?: (d: ReturnType<typeof emptyData>) => void) => make((x) => {
+    x.extra.x.push({ id: 'c1', title: 'Examen', date: '2027-06-01', subject: 'm1', type: 'DCG' });
+    x.extra.x.push({ id: 'g1', title: 'Examen', date: '2027-06-10', subject: 'm1', type: 'DGC' });
+    x.extra.x.push({ id: 'c2', title: 'Examen', date: '2027-06-02', subject: 'm2', type: 'DCG' });
+    x.extra.x.push({ id: 'g2', title: 'Examen', date: '2027-06-11', subject: 'm2', type: 'DGC' });
+    mut?.(x);
+  });
+  const ex = (m: ReturnType<typeof make>['m'], id: string) => m.exams.find((e) => e.id === id) as never;
+
+  it('passes above 10, not at 10 or below, and not without a mark', () => {
+    expect(isPass(10.01)).toBe(true); expect(isPass(10)).toBe(false); expect(isPass(3)).toBe(false); expect(isPass(null)).toBe(false);
+  });
+  it('a DGC exam gets +1 when the subject assignments average is above 10; a DCG exam never does', () => {
+    const { d, m } = withExams((x) => {
+      x.grades[gradeKey('d1', 'm1')] = { n: 12 };               // Maths assignments: 12 > 10
+      x.grades[examKey('g1')] = { n: 14 }; x.grades[examKey('c1')] = { n: 14 };
+    });
+    expect(examMark(m, d, ex(m, 'g1'))).toMatchObject({ raw: 14, value: 14 + BONUS, bonus: true });
+    expect(examMark(m, d, ex(m, 'c1'))).toMatchObject({ raw: 14, value: 14, bonus: false });
+  });
+  it('no bonus at exactly 10, below 10, without any assignment mark, or without a subject', () => {
+    const at10 = withExams((x) => { x.grades[gradeKey('d1', 'm1')] = { n: 10 }; x.grades[examKey('g1')] = { n: 8 }; });
+    expect(examMark(at10.m, at10.d, ex(at10.m, 'g1'))).toMatchObject({ value: 8, bonus: false });
+    const none = withExams((x) => { x.grades[examKey('g1')] = { n: 8 }; });
+    expect(examMark(none.m, none.d, ex(none.m, 'g1'))).toMatchObject({ value: 8, bonus: false });
+    const free = withExams((x) => { x.extra.x.push({ id: 'g3', title: 'Examen', date: '2027-06-12', type: 'DGC' }); x.grades[gradeKey('d1', 'm1')] = { n: 18 }; x.grades[examKey('g3')] = { n: 8 }; });
+    expect(examMark(free.m, free.d, ex(free.m, 'g3'))).toMatchObject({ value: 8, bonus: false });
+  });
+  it('the bonus never takes a mark over 20, and works on the scale of 20 (16/20 on a 10-point exam)', () => {
+    const { d, m } = withExams((x) => { x.grades[gradeKey('d1', 'm1')] = { n: 15 }; x.grades[examKey('g1')] = { n: 20 }; x.grades[examKey('g2')] = { n: 5, max: 10 }; x.grades[gradeKey('d1', 'm2')] = { n: 11 }; });
+    expect(examMark(m, d, ex(m, 'g1')).value).toBe(20);
+    expect(examMark(m, d, ex(m, 'g2'))).toMatchObject({ raw: 10, value: 11, bonus: true });
+  });
+  it('a mark of 0 on a DGC exam still gets the bonus when it is due', () => {
+    const { d, m } = withExams((x) => { x.grades[gradeKey('d1', 'm1')] = { n: 15 }; x.grades[examKey('g1')] = { n: 0 }; });
+    expect(examMark(m, d, ex(m, 'g1'))).toMatchObject({ raw: 0, value: 1, bonus: true });
+  });
+  it('the DCG average and the DGC average are separate; the DGC one counts the bonus; coefficients weight them', () => {
+    const { d, m } = withExams((x) => {
+      x.grades[gradeKey('d1', 'm1')] = { n: 12 };               // Maths assignments pass, Physics has none
+      x.grades[examKey('c1')] = { n: 10 }; x.grades[examKey('c2')] = { n: 16, coef: 2 };
+      x.grades[examKey('g1')] = { n: 10 };                      // 11 with the bonus
+      x.grades[examKey('g2')] = { n: 14 };                      // no bonus
+    });
+    expect(examTypeAverage(m, d, 'DCG')).toEqual({ value: (10 * 1 + 16 * 2) / 3, count: 2 });
+    expect(examTypeAverage(m, d, 'DGC')).toEqual({ value: (11 + 14) / 2, count: 2 });
+  });
+  it('without marks there is no average, and an untyped exam belongs to neither average', () => {
+    const none = withExams();
+    expect(examTypeAverage(none.m, none.d, 'DCG')).toEqual({ value: null, count: 0 });
+    const { d, m } = withExams((x) => { x.extra.x.push({ id: 'u', title: 'Examen', date: '2027-06-20', subject: 'm1' }); x.grades[examKey('u')] = { n: 20 }; });
+    expect(examTypeAverage(m, d, 'DCG').value).toBeNull(); expect(examTypeAverage(m, d, 'DGC').value).toBeNull();
+  });
+  it('exam marks survive cleaning of the saved file', () => {
+    expect(cleanGrades({ 'exam:g1': { n: 14.5, coef: 2 } })).toEqual({ 'exam:g1': { n: 14.5, coef: 2 } });
   });
 });

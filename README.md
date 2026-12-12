@@ -143,6 +143,15 @@ set `user:`). If it cannot be written, the 📁 window says so and the rest of t
   (every mark counts as many times as its coefficient, marks on another scale are brought back to 20), and the overall average
   weights each subject by the "Coefficient de la matière" you set (1 by default); subjects without a mark are left out.
   Decimals can be typed with a comma or a dot, an empty field removes the mark. Marks are stored with the rest of your data.
+- **DCG and DGC exams, per subject**: an exam has an optional subject and a type (DCG or DGC). In the Devoirs tab, under
+  "Mes matières", each subject shows its DCG and DGC dates; "+ ajouter la date" creates the exam with that subject and type
+  and opens it to set the date (the same fields exist under "+ Ajouter un examen" and in the edit mode). They are normal exams
+  of the planner (list, calendar, today's agenda, print) labelled "Examen DCG" / "Examen DGC" and follow the subject filter.
+- **Exam marks and the three averages**: each exam can be marked like an assignment (mark, scale, coefficient). The page shows
+  the average of the assignments (per subject, and overall), the **DCG average** and the **DGC average**; any average above 10
+  turns green. **DGC bonus**: when the assignments average of a subject is above 10, the DGC exam of that subject (never the
+  DCG) gets +1 point, without going over 20; the DGC average uses the marks with their bonus. Exams without a subject are
+  listed apart and count in the average of their type (without bonus).
 - **Calendar**: clicking a day opens a popup with everything planned that day (tick, edit, notes from there too).
   It also offers one-click buttons to add the usual class of each subject for that weekday (a subject's classes
   normally come on the same weekday at the same time every week; the planner reads that from the sessions it already

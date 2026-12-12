@@ -5,7 +5,10 @@ export type Mode = 'auto' | 'light' | 'dark';
 
 export interface Subject { id: string; code: string; name: string; short: string; ab: string; c: number; color?: string }
 export interface Devoir { id: string; ab: string; title: string; date: string; avail?: string }
-export interface Exam { id: string; title: string; date: string; end?: string }
+/** Official exams of the degree: DCG and DGC. */
+export type ExamType = 'DCG' | 'DGC';
+/** An exam; `subject` (a subject id) and `type` are optional, so exams without them keep working. */
+export interface Exam { id: string; title: string; date: string; end?: string; subject?: string; type?: ExamType }
 export type SessionKind = 'live' | 'webconf';
 export interface SessionEvt { id: string; subject: string; kind: SessionKind; date: string; time: string; tag: string }
 
@@ -125,6 +128,8 @@ export interface Evt {
   /** personal session: what it is for, and the repeating session it is one occurrence of (id of the `CustomEvt`) */
   work?: Work;
   series?: string;
+  /** exam: its type (DCG / DGC) */
+  etype?: ExamType;
   part?: 'am' | 'pm';
   from?: string;
 }

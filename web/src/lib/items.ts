@@ -1,4 +1,4 @@
-import type { Base, Data, Devoir, Evt, Exam, SessionEvt, SessionKind, Subject } from '../types';
+import type { Base, Data, Devoir, Evt, Exam, ExamType, SessionEvt, SessionKind, Subject } from '../types';
 import { iso, parse } from './dates';
 
 export type ItemKind = 's' | 'd' | 'x' | 'e';
@@ -27,9 +27,9 @@ export function addDevoir(d: Data, base: Base, today: string): string {
   return 'd:' + id;
 }
 
-export function addExam(d: Data, today: string): string {
+export function addExam(d: Data, today: string, subject?: string, type?: ExamType): string {
   const id = newId();
-  const x: Exam = { id, title: 'Examen', date: addDays(today, 30) };
+  const x: Exam = { id, title: 'Examen', date: addDays(today, 30), ...(subject ? { subject } : {}), ...(type ? { type } : {}) };
   d.extra.x.push(x);
   return 'x:' + id;
 }

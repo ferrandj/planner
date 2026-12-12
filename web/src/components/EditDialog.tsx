@@ -4,6 +4,7 @@ import { splitKey, removeItem } from '../lib/items';
 import { clearDone } from '../lib/done';
 import { wdList, parse } from '../lib/dates';
 import { describeRepeat, WORKS, WORK_ICON, WORK_LABEL } from '../lib/repeat';
+import { EXAM_TYPES } from '../lib/labels';
 import { useApp } from '../state/app';
 import { ColorPicker } from './ColorPicker';
 import { EdInput } from './EdInput';
@@ -78,6 +79,8 @@ export function EditDialog(): ReactNode {
             {exam && (
               <>
                 <EdInput k={key} f="title" label="Titre" type="text" val={exam.title} opt={{ wide: true, max: 60 }} />
+                <EdInput k={key} f="subject" label="Matière" type="" val={exam.subject || ''} opt={{ options: [['', t('Aucune')] as [string, string]].concat(subjectOptions) }} />
+                <EdInput k={key} f="type" label="Type d’examen" type="" val={exam.type || ''} opt={{ options: [['', t('Non précisé')] as [string, string]].concat(EXAM_TYPES.map((x): [string, string] => [x, x])) }} />
                 <EdInput k={key} f="date" label="Début" type="date" val={exam.date} />
                 <EdInput k={key} f="end" label="Fin" type="date" val={exam.end || ''} opt={{ clear: true }} />
               </>

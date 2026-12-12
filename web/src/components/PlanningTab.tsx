@@ -3,7 +3,7 @@ import type { CustomEvt, Evt } from '../types';
 import { pad, parse, wdList } from '../lib/dates';
 import { byDate, eventsOn, inScope, isDone, isLate, subjectOf, visible } from '../lib/model';
 import { addSession } from '../lib/items';
-import { K } from '../lib/labels';
+import { examName, K } from '../lib/labels';
 import { allChoices, suggestFor, type Suggestion } from '../lib/rhythm';
 import { useApp } from '../state/app';
 import { fromForm, isWork, noRepeat, suggestUntil, WORKS, WORK_ICON, WORK_LABEL, type RepeatForm } from '../lib/repeat';
@@ -103,7 +103,7 @@ function ListView({ evs }: { evs: Evt[] }): ReactNode {
 
 function cellLine(e: Evt, ctx: ReturnType<typeof useApp>): ReactNode {
   const { t, model, data } = ctx;
-  if (e.kind === 'exam') return <span key={e.id} className="cl cx">{t('Examen')}</span>;
+  if (e.kind === 'exam') return <span key={e.id} className="cl cx">{examName(e, t) + (subjectOf(model, e.subject) ? ' · ' + (subjectOf(model, e.subject) as { ab: string }).ab : '')}</span>;
   if (e.kind === 'dispo') return <span key={e.id} className="cl cx">{t('Sujet : ') + t(e.title || '')}</span>;
   const s2 = subjectOf(model, e.subject);
   const lab = e.kind === 'live' ? t('Live du soir') : e.kind === 'webconf' ? t('Webconf') + (e.tag ? ' · ' + t(e.tag) : '') : e.title;
